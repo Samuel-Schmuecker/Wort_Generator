@@ -3,153 +3,118 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>wertvolle Wörter</title>
+<title>Schreibhilfe</title>
 <style>
-  :root {
-    --wiese: #e6f2d9;
-    --blatt: #7cb342;
-    --wald: #2e5b27;
-    --moos: #4c8c3a;
-    --karte: #fbfff5;
-  }
+  :root { --wiese:#e6f2d9; --blatt:#7cb342; --wald:#2e5b27; --moos:#4c8c3a; --karte:#fbfff5; }
   * { box-sizing: border-box; }
-  html, body { height: 100%; margin: 0; }
   body {
-    background: var(--wiese);
-    color: var(--wald);
+    margin: 0; min-height: 100vh; background: var(--wiese); color: var(--wald);
     font-family: "Trebuchet MS", Verdana, "Segoe UI", sans-serif;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 1.5rem;
-    padding: 1.5rem;
-    text-align: center;
+    display: flex; flex-direction: column; align-items: center; gap: 1.2rem;
+    padding: 1.5rem; text-align: center;
   }
-  h1 { font-size: clamp(1.5rem, 5vw, 2.2rem); margin: 0; }
-  .karte {
-    background: var(--karte);
-    border: 6px solid var(--blatt);
-    border-radius: 3rem 0.8rem 3rem 0.8rem; /* Blatt-Form */
-    width: min(100%, 32rem);
-    min-height: 12rem;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 1.5rem;
+  h1 { font-size: clamp(1.5rem, 5vw, 2.2rem); margin: 0.5rem 0 0; }
+  p { margin: 0; font-size: 1.15rem; }
+  .eingabe { display: flex; flex-wrap: wrap; gap: 0.8rem; justify-content: center; width: min(100%, 34rem); }
+  input {
+    flex: 1 1 14rem; font: inherit; font-size: 1.6rem; padding: 0.6rem 1rem;
+    border: 4px solid var(--blatt); border-radius: 1.5rem 0.5rem 1.5rem 0.5rem;
+    background: var(--karte); color: var(--wald); min-width: 0;
   }
-  #wort {
-    font-size: clamp(2rem, 9vw, 3.6rem);
-    font-weight: bold;
-    line-height: 1.2;
-    overflow-wrap: anywhere;
-    hyphens: auto;
+  button {
+    font: inherit; font-size: 1.3rem; font-weight: bold; background: var(--moos); color: #fff;
+    border: none; border-radius: 999px; padding: 0.7rem 1.8rem; cursor: pointer; box-shadow: 0 5px 0 var(--wald);
   }
-  #wort.neu { animation: wachsen 0.3s ease-out; }
-  @keyframes wachsen { from { transform: scale(0.85); opacity: 0.3; } to { transform: scale(1); opacity: 1; } }
-  .wahl { display: flex; flex-wrap: wrap; gap: 0.6rem; justify-content: center; }
-  .wahl button {
-    font: inherit;
-    font-size: 1.1rem;
-    font-weight: bold;
-    border-radius: 999px;
-    cursor: pointer;
-    background: var(--karte);
-    color: var(--wald);
-    border: 3px solid var(--blatt);
-    box-shadow: none;
-    padding: 0.5rem 1.1rem;
-  }
-  .wahl button[aria-pressed="true"] { background: var(--blatt); color: #fff; }
-  .wahl button:active { transform: none; }
-  #knopf {
-    font: inherit;
-    font-size: 1.4rem;
-    font-weight: bold;
-    background: var(--moos);
-    color: #fff;
-    border: none;
-    border-radius: 999px;
-    padding: 0.9rem 2.2rem;
-    cursor: pointer;
-    box-shadow: 0 5px 0 var(--wald);
-  }
-  #knopf:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--wald); }
-  button:focus-visible { outline: 4px solid var(--wald); outline-offset: 3px; }
-  @media (prefers-reduced-motion: reduce) { #wort.neu { animation: none; } }
-  nav { display: flex; gap: 0.6rem; justify-content: center; flex-wrap: wrap; }
-  nav a {
-    font-size: 1.1rem; font-weight: bold; text-decoration: none;
-    color: var(--wald); background: var(--karte);
-    border: 3px solid var(--blatt); border-radius: 999px; padding: 0.4rem 1.2rem;
-  }
-  nav a[aria-current="page"] { background: var(--blatt); color: #fff; }
-  nav a:focus-visible { outline: 4px solid var(--wald); outline-offset: 3px; }
+  button:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--wald); }
+  button:disabled { opacity: 0.6; cursor: wait; }
+  input:focus-visible, button:focus-visible { outline: 4px solid var(--wald); outline-offset: 3px; }
+  #meldung { min-height: 1.6rem; }
+  #ergebnis { width: min(100%, 34rem); display: grid; gap: 1rem; }
+  .gruppe { background: var(--karte); border: 5px solid var(--blatt); border-radius: 2rem 0.6rem 2rem 0.6rem; padding: 1rem; }
+  .gruppe h2 { margin: 0 0 0.6rem; font-size: 1.1rem; }
+  .woerter { display: flex; flex-wrap: wrap; gap: 0.6rem; justify-content: center; }
+  .wort { font-size: clamp(1.4rem, 6vw, 2rem); font-weight: bold; background: var(--wiese); border-radius: 999px; padding: 0.2rem 1rem; }
 </style>
 </head>
 <body>
-  <nav aria-label="Seiten">
-    <a href="index.html" aria-current="page">Zufallswort</a>
-    <a href="schreibhilfe.html">Schreibhilfe</a>
-  </nav>
-  <h1>wertvolle Wörter</h1>
-  <div class="wahl" role="group" aria-label="Wortart">
-    <button type="button" data-art="alle" aria-pressed="true">alle</button>
-    <button type="button" data-art="nomen" aria-pressed="false">Nomen</button>
-    <button type="button" data-art="verben" aria-pressed="false">Verb</button>
-    <button type="button" data-art="adjektive" aria-pressed="false">Adjektiv</button>
+  <h1>Schreibhilfe</h1>
+  <p>Schreibe ein Wort. Ich zeige dir passende Wörter dazu.</p>
+
+  <div class="eingabe">
+    <input id="eingabe" type="text" maxlength="30" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="z. B. Hund" aria-label="Dein Wort">
+    <button id="knopf" type="button">Suchen</button>
   </div>
-  <div class="karte"><div id="wort" aria-live="polite">Klick auf den Knopf!</div></div>
-  <button id="knopf" type="button">Neues Wort</button>
+  <p id="meldung" aria-live="polite"></p>
+  <div id="ergebnis"></div>
 
-  <script src="woerter.js"></script>
-  <script>
-    const wortFeld = document.getElementById("wort");
-    const knopf = document.getElementById("knopf");
-    let art = "alle";
-    let vorrat = [];
-    let zuletzt = "";
+<script>
+  // >>> HIER DEINE WERTE EINTRAGEN (Supabase → Project Settings → API) <<<
+  const SUPABASE_URL = "https://DEIN-PROJEKT.supabase.co";
+  const SUPABASE_ANON_KEY = "DEIN-ANON-KEY";   // der öffentliche Key (anon/publishable), NICHT der service_role-Key!
 
-    function liste() {
-      return art === "alle"
-        ? [...WOERTER.nomen, ...WOERTER.verben, ...WOERTER.adjektive]
-        : WOERTER[art];
+  const eingabe = document.getElementById("eingabe");
+  const knopf = document.getElementById("knopf");
+  const meldung = document.getElementById("meldung");
+  const ergebnis = document.getElementById("ergebnis");
+  const GRUPPEN = [["nomen", "Nomen"], ["verben", "Verben"], ["adjektive", "Adjektive"]];
+
+  async function suchen() {
+    const wort = eingabe.value.trim();
+    ergebnis.textContent = "";
+    if (!/^[A-Za-zÄÖÜäöüß-]{1,30}$/.test(wort)) {
+      meldung.textContent = "Bitte schreibe ein einzelnes Wort mit Buchstaben.";
+      return;
     }
-
-    function mischen(l) {
-      const a = [...l];
-      for (let i = a.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [a[i], a[j]] = [a[j], a[i]];
-      }
-      return a;
-    }
-
-    function naechstesWort() {
-      if (vorrat.length === 0) {
-        vorrat = mischen(liste());
-        if (vorrat.length > 1 && vorrat[vorrat.length - 1] === zuletzt) {
-          vorrat.unshift(vorrat.pop());
-        }
-      }
-      zuletzt = vorrat.pop();
-      wortFeld.textContent = zuletzt;
-      wortFeld.classList.remove("neu");
-      void wortFeld.offsetWidth;
-      wortFeld.classList.add("neu");
-    }
-
-    document.querySelectorAll(".wahl button").forEach(b => {
-      b.addEventListener("click", () => {
-        art = b.dataset.art;
-        vorrat = [];
-        document.querySelectorAll(".wahl button")
-          .forEach(x => x.setAttribute("aria-pressed", x === b));
-        naechstesWort();
+    knopf.disabled = true;
+    meldung.textContent = "Ich suche …";
+    try {
+      const res = await fetch(SUPABASE_URL + "/functions/v1/schreibhilfe", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "apikey": SUPABASE_ANON_KEY,
+          "Authorization": "Bearer " + SUPABASE_ANON_KEY
+        },
+        body: JSON.stringify({ wort })
       });
-    });
+      const daten = await res.json();
+      if (!res.ok) {
+        meldung.textContent =
+          daten.fehler === "zu_viele_anfragen" ? "Gerade suchen viele Kinder. Warte kurz und versuche es noch einmal."
+          : daten.fehler === "ki_ueberlastet" ? "Die Wörter-Hilfe ist gerade sehr beschäftigt. Warte kurz und versuche es noch einmal."
+          : "Das hat leider nicht geklappt. Versuche es noch einmal.";
+        return;
+      }
+      let gefunden = false;
+      for (const [schluessel, titel] of GRUPPEN) {
+        const liste = daten[schluessel] || [];
+        if (!liste.length) continue;
+        gefunden = true;
+        const g = document.createElement("div");
+        g.className = "gruppe";
+        const h = document.createElement("h2");
+        h.textContent = titel;
+        const w = document.createElement("div");
+        w.className = "woerter";
+        for (const eintrag of liste) {
+          const s = document.createElement("span");
+          s.className = "wort";
+          s.textContent = eintrag;
+          w.appendChild(s);
+        }
+        g.append(h, w);
+        ergebnis.appendChild(g);
+      }
+      meldung.textContent = gefunden ? "" : "Dazu habe ich nichts gefunden. Probiere ein anderes Wort.";
+    } catch (e) {
+      meldung.textContent = "Keine Verbindung. Versuche es noch einmal.";
+    } finally {
+      knopf.disabled = false;
+    }
+  }
 
-    knopf.addEventListener("click", naechstesWort);
-  </script>
+  knopf.addEventListener("click", suchen);
+  eingabe.addEventListener("keydown", e => { if (e.key === "Enter") suchen(); });
+</script>
 </body>
 </html>
