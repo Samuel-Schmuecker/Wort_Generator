@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>wertvolle Wörter</title>
+<style>
+  :root {
+    --wiese: #e6f2d9;
+    --blatt: #7cb342;
+    --wald: #2e5b27;
+    --moos: #4c8c3a;
+    --karte: #fbfff5;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    background: var(--wiese);
+    color: var(--wald);
+    font-family: "Trebuchet MS", Verdana, "Segoe UI", sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1.5rem;
+    padding: 1.5rem;
+    text-align: center;
+  }
+  h1 { font-size: clamp(1.5rem, 5vw, 2.2rem); margin: 0; }
+  .karte {
+    background: var(--karte);
+    border: 6px solid var(--blatt);
+    border-radius: 3rem 0.8rem 3rem 0.8rem; /* Blatt-Form */
+    width: min(100%, 32rem);
+    min-height: 12rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1.5rem;
+  }
+  #wort {
+    font-size: clamp(2rem, 9vw, 3.6rem);
+    font-weight: bold;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+    hyphens: auto;
+  }
+  #wort.neu { animation: wachsen 0.3s ease-out; }
+  @keyframes wachsen { from { transform: scale(0.85); opacity: 0.3; } to { transform: scale(1); opacity: 1; } }
+  .wahl { display: flex; flex-wrap: wrap; gap: 0.6rem; justify-content: center; }
+  .wahl button {
+    font: inherit;
+    font-size: 1.1rem;
+    font-weight: bold;
+    border-radius: 999px;
+    cursor: pointer;
+    background: var(--karte);
+    color: var(--wald);
+    border: 3px solid var(--blatt);
+    box-shadow: none;
+    padding: 0.5rem 1.1rem;
+  }
+  .wahl button[aria-pressed="true"] { background: var(--blatt); color: #fff; }
+  .wahl button:active { transform: none; }
+  #knopf {
+    font: inherit;
+    font-size: 1.4rem;
+    font-weight: bold;
+    background: var(--moos);
+    color: #fff;
+    border: none;
+    border-radius: 999px;
+    padding: 0.9rem 2.2rem;
+    cursor: pointer;
+    box-shadow: 0 5px 0 var(--wald);
+  }
+  #knopf:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--wald); }
+  button:focus-visible { outline: 4px solid var(--wald); outline-offset: 3px; }
+  @media (prefers-reduced-motion: reduce) { #wort.neu { animation: none; } }
+  nav { display: flex; gap: 0.6rem; justify-content: center; flex-wrap: wrap; }
+  nav a {
+    font-size: 1.1rem; font-weight: bold; text-decoration: none;
+    color: var(--wald); background: var(--karte);
+    border: 3px solid var(--blatt); border-radius: 999px; padding: 0.4rem 1.2rem;
+  }
+  nav a[aria-current="page"] { background: var(--blatt); color: #fff; }
+  nav a:focus-visible { outline: 4px solid var(--wald); outline-offset: 3px; }
+</style>
+</head>
+<body>
+  <nav aria-label="Seiten">
+    <a href="index.html" aria-current="page">Zufallswort</a>
+    <a href="schreibhilfe.html">Schreibhilfe</a>
+  </nav>
+  <h1>wertvolle Wörter</h1>
+  <div class="wahl" role="group" aria-label="Wortart">
+    <button type="button" data-art="alle" aria-pressed="true">alle</button>
+    <button type="button" data-art="nomen" aria-pressed="false">Nomen</button>
+    <button type="button" data-art="verben" aria-pressed="false">Verb</button>
+    <button type="button" data-art="adjektive" aria-pressed="false">Adjektiv</button>
+  </div>
+  <div class="karte"><div id="wort" aria-live="polite">Klick auf den Knopf!</div></div>
+  <button id="knopf" type="button">Neues Wort</button>
+
+  <script src="woerter.js"></script>
+  <script>
+    const wortFeld = document.getElementById("wort");
+    const knopf = document.getElementById("knopf");
+    let art = "alle";
+    let vorrat = [];
+    let zuletzt = "";
+
+    function liste() {
+      return art === "alle"
+        ? [...WOERTER.nomen, ...WOERTER.verben, ...WOERTER.adjektive]
+        : WOERTER[art];
+    }
+
+    function mischen(l) {
+      const a = [...l];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function naechstesWort() {
+      if (vorrat.length === 0) {
+        vorrat = mischen(liste());
+        if (vorrat.length > 1 && vorrat[vorrat.length - 1] === zuletzt) {
+          vorrat.unshift(vorrat.pop());
+        }
+      }
+      zuletzt = vorrat.pop();
+      wortFeld.textContent = zuletzt;
+      wortFeld.classList.remove("neu");
+      void wortFeld.offsetWidth;
+      wortFeld.classList.add("neu");
+    }
+
+    document.querySelectorAll(".wahl button").forEach(b => {
+      b.addEventListener("click", () => {
+        art = b.dataset.art;
+        vorrat = [];
+        document.querySelectorAll(".wahl button")
+          .forEach(x => x.setAttribute("aria-pressed", x === b));
+        naechstesWort();
+      });
+    });
+
+    knopf.addEventListener("click", naechstesWort);
+  </script>
+</body>
+</html>
